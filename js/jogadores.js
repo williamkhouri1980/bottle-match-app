@@ -18,9 +18,13 @@ const all=()=>[...new Set([...Object.keys(cloud),...Object.keys(mine)])].map(id=
 /* no aplicativo cada perfil tem dono: só o celular que o criou (ou que o trouxe por código) pode alterar */
 let own=new Set(ls('own')||(me?[me]:[]));
 const APP=!!(window.Native||window.FBCFG),locked=id=>APP&&db&&db.owner(id)&&db.owner(id)!==db.uid(),claim=id=>{own.add(id);ls('own',[...own])};
+/* o perfil em uso pertence a outro aparelho: os pontos ficam guardados aqui e sobem quando ele for liberado */
+const presa=()=>!!me&&!!mine[me]&&locked(me);
+/* ao conectar, põe na fila o que este aparelho tem e o ranking ainda não */
+let conferido=false;const conferir=()=>{if(conferido||!APP)return;conferido=true;for(const id of own)if(mine[id]&&cloud[id]){const m=merge(mine[id],cloud[id]),c=cloud[id];if(m.g>c.g||total(m)[0]>total(c)[0])dirty.add(id)}};
 const keep=(id,p)=>{mine[id]=clean(p);dirty.add(id);ls('players',mine);ls('dirty',[...dirty]);push()};
 async function push(){if(!db||!fresh||sending||net==='ro')return;sending=true;
- try{for(const id of[...dirty]){if(!mine[id]||APP&&(!own.has(id)||locked(id))){dirty.delete(id);continue}const d=P(id);dirty.delete(id);
+ try{for(const id of[...dirty]){if(!mine[id]||APP&&!own.has(id)){dirty.delete(id);continue}if(locked(id))continue;const d=P(id);dirty.delete(id);
   try{await db.doc('players/'+id).set(d);net='on';if(APP)beat()}catch(e){if(APP&&e&&e.code==='invalid_argument')continue;dirty.add(id);if(e&&e.code==='invalid_argument')net='ro';else setTimeout(push,8000);break}}}
  finally{sending=false;ls('dirty',[...dirty]);refresh()}}
 /* quem está jogando agora: um documento por jogador, gravado a cada jogada e apagado ao sair */
@@ -55,4 +59,4 @@ async function conectar(){if(APP)db=window.fbdb||null;else try{db=await window.c
  db.collection('ch').onSnapshot(s=>{const c={};for(const d of s.docs){const x=cleanC(d.data());if(x)c[d.id]=x}news(c);refresh()},()=>{});
  db.collection('live').onSnapshot(s=>{const c={};for(const d of s.docs){const x=d.data()||{};c[d.id]={m:['day','wk','sp','ch'].includes(x.m)?x.m:'lv',lv:num(x.lv,1000),mv:num(x.mv),f:x.f<0?-1:num(x.f,9),s:num(x.s,9),at:num(x.at,1e14)}}live=c;refresh()},()=>{});
  db.collection('players').onSnapshot(s=>{const c={};for(const d of s.docs)c[d.id]=clean(d.data());cloud=c;
-  if(!s.metadata.fromCache){clearTimeout(slow);fresh=true;if(net!=='ro')net='on';push();sendLive();beat()}refresh()},()=>{clearTimeout(slow);net='off';refresh()})}
+  if(!s.metadata.fromCache){clearTimeout(slow);fresh=true;if(net!=='ro')net='on';conferir();push();sendLive();beat()}refresh()},()=>{clearTimeout(slow);net='off';refresh()})}

@@ -31,6 +31,7 @@ svg.sy{width:1em;height:1em;display:block;fill:currentColor}
 #menu claude-share{grid-column:span 6;display:block}#menu claude-share button{width:100%}
 #menu button{background:var(--glass);color:var(--cream);box-shadow:inset 0 0 0 1px var(--hair)}
 #menu #bPlay{background:var(--gold);color:#3f0d20;box-shadow:inset 0 1px 0 #fff8,0 10px 30px #1a040c80}
+#menu #bPresa{grid-column:span 6;background:#ffd9a8;color:#3f0d20;font-weight:600}
 #menu #bVs{background:linear-gradient(180deg,#a3264c,#7a1736);box-shadow:inset 0 0 0 1px #ffc9a866,0 10px 30px #1a040c80}
 #home h1{text-shadow:0 2px 24px #2a0512}
 #menu small{display:block;font-weight:400;font-size:13px;margin-top:2px}

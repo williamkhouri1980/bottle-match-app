@@ -3,7 +3,7 @@
 let G=null,sel=-1,busy=false,drag=null,tick;
 const hero=()=>{quit();G=null;home=true;paintLive();$('hits').innerHTML='';sel=-1;$('home').hidden=false;$('play').hidden=true;const o=[4,0,2,6,1];setStage(5,5,o,[5,3,7,8,0],true);paintHome()};
 const nextLv=()=>{const p=P(me);let n=1;if(p){while(n<=NL&&p.lv[n])n++;if(p.ext&&n<=p.ext[2]){n=p.ext[2]+1;while(n<=NL&&p.lv[n])n++}}return Math.min(n,NL)};
-function paintHome(){const p=me&&P(me);$('who').innerHTML=p?`${esc(p.name)}<small>trocar jogador</small>`:'Jogador<small>criar perfil</small>';$('who').style.cssText='';
+function paintHome(){const p=me&&P(me);$('who').innerHTML=p?`${esc(p.name)}<small>trocar jogador</small>`:'Jogador<small>criar perfil</small>';$('who').style.cssText='';$('bPresa').hidden=!presa();
  const n=nextLv();$('bPlay').textContent=p&&n>1?(p.lv[NL]?'Jogar de novo o nível '+NL:'Continuar no nível '+n):'Jogar';
  const d=p&&p.dd[dkey()];$('dayS').textContent=d?`Feito em ${pl(d[0],'jogada','jogadas')}`:'Igual para todos';const w=p&&p.wk[wkey()];$('wkS').textContent=w?`Feito em ${pl(w[0],'jogada','jogadas')}`:'Mais difícil';$('spS').textContent=p&&p.sp?'Recorde: '+pl(p.sp[0],'fileira','fileiras'):'3 minutos';const k=me?inbox().length:0;$('vsS').innerHTML=k?`<span class="new">${pl(k,'desafio para você','desafios para você')}</span>`:'Um contra o outro'}
 function begin(o){let c,r=Math.random,cover=true;

@@ -18,7 +18,7 @@ async function invite(b,k){const back=waiting().find(([,x])=>x.a===b);if(back)re
  const id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);D={id,k,opp:b,ph:'wait',hb:Date.now(),born:Date.now()};
  if(G)hero();open_('Chamando '+nameOf(b),`<p style="font-size:18px">Duelo ${VS[k].n.toLowerCase()}, melhor de 3 rodadas.</p><p class="note" style="margin-top:8px">${isOn(b)?'O convite apareceu na tela da outra pessoa. O duelo começa assim que ela aceitar.':'Essa pessoa não está com o jogo aberto. Peça para ela abrir: o convite aparece na hora.'}</p><div class="row"><button data-a="unvs">Cancelar convite</button></div>`,'call');
  try{await db.doc('duel/'+id).set({a:me,b,k,st:'wait',at:Date.now()})}catch{vsFail()}}
-async function accept(id){const x=DD[id];if(!x)return;if(D)dropInvite();$('inv').hidden=true;showing='';
+async function accept(id){await firmar();const x=DD[id];if(!x)return;if(D)dropInvite();$('inv').hidden=true;showing='';
  try{await db.doc('duel/'+id).update({st:'on'})}catch{return toast('Esse convite não vale mais.')}
  if(G)saveDay();join(id,x.a,x.k)}
 function dropInvite(){if(D&&D.ph==='wait')db.doc('duel/'+D.id).delete().catch(()=>{});D=null}
@@ -58,7 +58,10 @@ function finish(wo){const d=D,o=oDoc(),w=tally(),v=wo?1:Math.sign(w[0]-w[1]),nm=
 let quitAt=0;function vsQuit(){if(Date.now()-quitAt>3500){quitAt=Date.now();return toast('Toque de novo para desistir do duelo')}sayP(true);D=null;beat();hero()}
 function paintVs(el){if(!D)return;const o=oDoc(),w=tally(),cur=o&&o.rd===D.rd,h=G.hist[G.hist.length-1],c=(n,k,f,m,b)=>`<span class="${b?'me':''}"><b>${n} · ${k}</b><small>${f} de ${G.s} · ${pl(m,'troca','trocas')}</small></span>`,was=el.hidden;
  const html=c('Você',w[0],h.f||0,G.mv,1)+c(esc(nameOf(D.opp)),w[1],cur?o.f:0,cur?o.mv:0);if(el.dataset.h!==html||was){el.innerHTML=html;el.dataset.h=html}el.hidden=false;if(was)fit()}
+/* perfil sem dono só passa a ser deste aparelho quando a pessoa joga: ao terminar uma fase, abrir Duelos ou aceitar um duelo */
+async function firmar(){if(!APP||!db||net!=='on'||!me||!P(me)||!own.has(me)||db.owner(me)||dirty.has(me)||sending)return;keep(me,P(me));for(let i=0;i<30&&!db.owner(me);i++)await new Promise(r=>setTimeout(r,100))}
 function duelList(){const top=sheet==='duel'?$('body').scrollTop:0,typed=sheet==='duel'&&$('cod')?$('cod').value:'';if(!APP&&(net==='wait'||net==='slow'))return open_('Duelos','<p style="font-size:18px">Conectando com a família…</p>','duel');
+ firmar();
  const my=P(me),pt=ptsC(),l=all().filter(p=>p.id!==me).sort((x,y)=>(isOn(y.id)?1:0)-(isOn(x.id)?1:0)||x.name.localeCompare(y.name)),box=inbox(),sent=Object.entries(CC).filter(([,x])=>x.a===me).sort((x,y)=>y[1].at-x[1].at).slice(0,8).map(([id,x])=>[id,{...x,id}]);
 
  const on=net==='on',code_=`<h3>Recebeu um código?</h3><p class="note">Copie a mensagem inteira do WhatsApp e cole aqui.</p><textarea id="cod" rows="2" autocomplete="off" placeholder="BMC..." style="margin-top:8px"></textarea><div class="row">${window.Native?'<button data-a="paste">Colar</button>':''}<button class="go" data-a="imp">Abrir código</button></div>`;

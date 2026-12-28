@@ -21,7 +21,7 @@ function result(r){const g=G;
  const nx=g.mode==='lv'&&g.lv<NL,race=!!BOARD[g.mode];
  const ch=g.mode==='ch',ok=g.mv<=g.par,fr=esc(nameOf(g.from));open_(ch?'Você descobriu!':race?'Desafio concluído':r.st===3?'Brilhante!':r.st===2?'Boa dedução!':'Ordem descoberta',`${stars(r.st,'big')}
  <div class="nums"><div><b>${g.mv}</b><span>${g.mv===1?'jogada':'jogadas'}, meta ${g.par}</span></div><div><b>${clock(g.el)}</b><span>tempo</span></div><div><b>${ch?(ok?'+1':'0'):fmt(r.pts)}</b><span>${ch?(ok?'ponto seu':'ponto de '+fr):race?'pontos':r.rec?(r.old?'novo recorde':'pontos'):'recorde '+fmt(r.old)}</span></div></div>
- ${race&&!r.first?'<p class="note">Vale o resultado da sua primeira tentativa.</p>':''}
+ ${presa()?'<div class="row"><button data-a="presa">Pontos fora do ranking: ver como resolver</button></div>':''}${race&&!r.first?'<p class="note">Vale o resultado da sua primeira tentativa.</p>':''}
  ${ch?`<div class="row"><button data-a="home">Início</button><button class="go" data-mk="${g.from}">Devolver o desafio</button></div>${!local(g.cid)?'':`<div class="row"><button data-res="${g.cid}">Enviar meu resultado</button></div>`}`:`<div class="row"><button data-a="${race?'rank'+g.mode:'again'}">${race?'Ver ranking':'Repetir'}</button><button class="go" data-a="${nx?'next':'home'}">${nx?'Próximo nível':'Início'}</button></div>`}
  <h3>Leitura da partida</h3><ul class="ins">${reading(g,r).map(x=>`<li>${x}</li>`).join('')}</ul>
  <h3>Ordens que ainda eram possíveis</h3><p class="note">Cada resposta do jogo corta a lista. A barra escura marca o maior corte (escala logarítmica).</p><div class="curve">${bars}</div>`,'end')}
