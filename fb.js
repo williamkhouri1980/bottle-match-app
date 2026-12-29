@@ -27,11 +27,13 @@ async function open(){if(opening)return;opening=true;close();clearTimeout(timer)
 setInterval(()=>{if(!document.hidden&&subs.length&&Date.now()-last>75000){last=Date.now();open()}},15000);
 let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(subs.length&&(!es||Date.now()-hid>20000))open()});
 addEventListener('online',()=>{if(subs.length&&!es){tries=0;open()}});
-async function req(m,p,b,again){const t=await auth();let r;try{r=await fetch(`${C.url}/${C.root}/${p}.json?auth=${encodeURIComponent(t)}`,{method:m,body:b===undefined?undefined:JSON.stringify(b)})}catch{throw fail('unavailable')}
- if(r.ok)return;const x=await r.text();if(!again&&/expired|revoked/i.test(x)){tok=null;return req(m,p,b,true)}throw fail(r.status===401||r.status===403||r.status===400?'invalid_argument':'unavailable')}
+async function req(m,p,b,again,raiz){const t=await auth();let r;try{r=await fetch(`${C.url}/${raiz?'':C.root+'/'}${p}.json?auth=${encodeURIComponent(t)}`,{method:m,body:b===undefined?undefined:JSON.stringify(b)})}catch{throw fail('unavailable')}
+ if(r.ok)return;const x=await r.text();if(!again&&/expired|revoked/i.test(x)){tok=null;return req(m,p,b,true,raiz)}throw fail(r.status===401||r.status===403||r.status===400?'invalid_argument':'unavailable')}
 window.fbdb={
  collection:c=>({onSnapshot(f){subs.push({c,f});if(subs.length===1)open();else if(ok)f({metadata:{fromCache:false},docs:Object.entries(tree[c]||{}).map(([id,d])=>({id,data:()=>d}))})}}),
  doc:p=>({async set(d){if(p.startsWith('players/')){await auth();d={...d,uid};delete d.ext}return req('PUT',p,d)},update:d=>req('PATCH',p,d),delete:()=>req('DELETE',p)}),
  uid:()=>uid,owner:id=>tree.players?.[id]?.uid||null,has:(c,id)=>!!tree[c]?.[id],
+ /* organizador: a senha é conferida pelas regras do banco e fica gravada só lá, para a identidade deste aparelho */
+ admin:{entrar:async s=>{await auth();return req('PUT','adm/'+uid,s,false,true)},soltar:id=>req('DELETE','players/'+id+'/uid')},
  secret:async()=>{await auth();return rt},adopt:t=>{ls('rt',t);ls('uid',null)}};
 })();
